@@ -318,18 +318,18 @@ In the first graph (Number of tRNAs per isotope/isotype):
  * "`+ theme(axis.text.x = element_text(angle = 45, hjust = 1))`" Tilt the names of the amino acids at a 45-degree angle so they don't overlap:
 
 ### ISOTOPE RESULTS GRAPH
-#### Crear vectores
+#### Create vectors
 isotipos <- c("Ala", "Gly", "Pro", "Thr", "Val", "Ser", "Arg", "Leu", "Phe", "Asn", 
               "Lys", "Asp", "Glu", "His", "Gln", "Ile", "Met", "Tyr", "Cys", "Trp")
 cantidad <- c(11, 13, 9, 10, 11, 13, 18, 5, 5, 6, 9, 11, 11, 5, 7, 10, 8, 9, 3, 3)
 
-#### Crear data frame
+#### Create data frame
 datos <- data.frame(Isotipo = isotipos, Cantidad = cantidad)
 
-#### Cargar ggplot2
+#### Load ggplot2
 library(ggplot2)
 
-#### Crear gráfico de barras
+#### Create bar chart
 ggplot(datos, aes(x = reorder(Isotipo, -Cantidad), y = Cantidad)) +
   geom_bar(stat = "identity", fill = "steelblue") +
   theme_minimal() +
@@ -338,17 +338,17 @@ ggplot(datos, aes(x = reorder(Isotipo, -Cantidad), y = Cantidad)) +
        y = "Cantidad de tRNAs") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) 
 
-En el segundo gráfico (Estadísticas generales de tRNAs) ocurre exactamente la misma estructura de comandos en ggplot2, pero graficando en color naranja oscuro ("`darkorange`") y con una inclinación de texto de 30 grados ("`angle = 30`") las métricas globales del análisis: el total de ARNt, los confirmados por Infernal, los ARNt con intrones, los pseudogenes y los isótopos desconocidos:
+In the second graph (General tRNA Statistics) the same command structure occurs in ggplot2, but plotting in dark orange ("`darkorange`") and with a text tilt of 30 degrees ("`angle = 30`") the global metrics of the analysis: the total tRNAs, those confirmed by Infernal, the tRNAs with introns, the pseudogenes and the unknown isotopes:
 
-### GRAFICA DE OTROS VALORES
-#### Datos globales
+### GRAPH OF OTHER VALUES
+#### Global data
 categorias <- c("Total tRNAs", "Infernal-confirmados", "tRNAs con intrones", "Pseudogenes", "Isótopos desconocidos")
 valores <- c(179, 179, 76, 9, 2)
 
-#### Crear data frame
+#### Create data frame
 df <- data.frame(Categoria = categorias, Valor = valores)
 
-#### Graficar
+#### Graph
 ggplot(df, aes(x = reorder(Categoria, -Valor), y = Valor)) +
   geom_bar(stat = "identity", fill = "darkorange") +
   theme_minimal() +

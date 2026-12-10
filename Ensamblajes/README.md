@@ -27,15 +27,15 @@ The following standard formats are used throughout this workflow:
  * `.paf (Pairwise mApping Format)`: Alignment coordinate file between two genomes used to generate structural comparison graphs (dotplots).
 
 > The main script is sectioned and organized to easily understand the purpose of each tool. It consists of the following sections, which are explained line by line below: "1. Genome Assembly Process", "2. Run TrimGalore", "3. Use SPAdes", "4. Use MeDuSa", "5. Run BUSCO", "6. Run Augustus", "7. Run Structural", and "8. Perform Verification".
-## 1. Proceso de Ensamblaje de Genoma
-Antes de iniciar el control de calidad, si el centro de secuenciación entregó las lecturas divididas en diferentes carriles (lanes, por ejemplo L1 y L2), es necesario unirlas en un único archivo para las lecturas forward (_1) y otro para las lecturas reverse (_2).
+## 1. Genome Assembly Process
+Before starting quality control, if the sequencing center delivered the reads divided into different lanes (e.g., L1 and L2), it is necessary to combine them into a single file for forward reads (_1) and another for reverse reads (_2).
 
-### Unir los archivos de lecturas:
-El comando "`cat`" (concatenate) lee múltiples archivos de forma secuencial y une su contenido. En la primera línea, toma los archivos correspondientes a las lecturas hacia adelante ("MA15_L1_1.fq.gz" y "MA15_L2_1.fq.gz") y, mediante el operador ">", redirige y guarda la unión en un nuevo archivo llamado "MA15_1_merged.fq.gz". En la segunda línea ocurre exactamente lo mismo, pero uniendo las lecturas en sentido inverso ("_2") dentro del archivo "MA15_2_merged.fq.gz":
-#### Para las lecturas forward (_1):
+### Merge the reading files:
+The "`cat`" (concatenate) command reads multiple files sequentially and joins their contents. On the first line, it takes the files corresponding to the forward reads ("MA15_L1_1.fq.gz" and "MA15_L2_1.fq.gz") and, using the ">" operator, redirects and saves the join to a new file called "MA15_1_merged.fq.gz". On the second line, the same thing happens, but joining the reverse reads ("_2") within the file "MA15_2_merged.fq.gz":
+#### For forward reads (_1):
 cat MA15_L1_1.fq.gz MA15_L2_1.fq.gz > MA15_1_merged.fq.gz
 
-#### Para las lecturas reverse (_2):
+#### For reverse reads (_2):
 cat MA15_L1_2.fq.gz MA15_L2_2.fq.gz > MA15_2_merged.fq.gz
 
 ---

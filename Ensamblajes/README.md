@@ -217,10 +217,10 @@ perl /opt/tools/augustus-3.3/scripts/getAnnoFasta.pl MP4_ory.gff3 --protein=on -
 
 ---
 
-## 7. Ejecutar Structural (Anotación Funcional y ARN no codificante)
-En esta sección final del flujo principal se anotan funcionalmente las proteínas predichas, se identifican los genes de ARN no codificante (ARNr y ARNt) y se contabilizan las enzimas activas en carbohidratos (CAZymes).
-### Configuración y carga de módulos:
-Se define el trabajo en SLURM sobre la partición "`kura-long`" con un tiempo límite de "`168:00:00`". Se inicializa el entorno de módulos y se cargan "`miniconda/3`", "`miniconda/eggnog-mapper-2.1.6`", "`miniconda/barrnap`", "`tRNAscan-SE/2.0.5`" y "`perl/5.34.0`":
+## 7. Execute Structural (Functional Annotation and Non-coding RNA)
+In this final section of the main flow, the predicted proteins are functionally annotated, non-coding RNA genes (rRNA and tRNA) are identified, and carbohydrate-active enzymes (CAZymes) are accounted for.
+### Module configuration and loading:
+The SLURM job is defined on the partition "`kura-long`" with a time limit of "`168:00:00`". The module environment is initialized and "`miniconda/3`", "`miniconda/eggnog-mapper-2.1.6`", "`miniconda/barrnap`", "`tRNAscan-SE/2.0.5`" and "`perl/5.34.0`" are loaded:
 
 #!/bin/bash
 #SBATCH --job-name=structural
@@ -237,28 +237,28 @@ module load miniconda/barrnap
 module load tRNAscan-SE/2.0.5
 module load perl/5.34.0
 
-### Anotación funcional con eggNOG-mapper:
-El comando "`emapper.py`" ejecuta eggNOG-mapper. "`-i Augustus/Polished_canu_HortaeMedusa_neurospora3.aa`" ingresa el archivo FASTA con las secuencias de proteínas obtenidas de Augustus. "`-o eggmapper_out`" define el prefijo de los archivos de salida. "`--itype proteins`" especifica que los datos de entrada son secuencias de aminoácidos. "`--excel`" genera adicionalmente el reporte de anotación en una hoja de cálculo .xlsx. "`-m diamond`" indica que se utilice el algoritmo DIAMOND para realizar la búsqueda rápida de homología. "`--query_cover 50`" exige que el alineamiento cubra como mínimo el 50% de la secuencia consultada. "`--evalue 1e-5`" establece el umbral estadístico de valor E máximo aceptado. "`--report_orthologs`" solicita que se incluya la lista detallada de genes ortólogos detectados. "`--go_evidence all`" incluye todos los códigos de evidencia de Ontología Génica (GO), y "`--cpu 10`" asigna 10 núcleos de procesamiento:
+### Functional annotation with eggNOG-mapper:
+The command "``emapper.py``" runs eggNOG-mapper. "``-i Augustus/Polished_canu_HortaeMedusa_neurospora3.aa``" imports the FASTA file containing the protein sequences obtained from Augustus. "``-o eggmapper_out``" defines the prefix for the output files. "``--itype proteins``" specifies that the input data are amino acid sequences. "``--excel``" additionally generates the annotation report in an .xlsx spreadsheet. "``-m diamond``" indicates that the DIAMOND algorithm should be used for rapid homology searching. "``--query_cover 50``" requires that the alignment cover at least 50% of the queried sequence. "``--evalue 1e-5``" sets the maximum acceptable statistical threshold for the E-value. "``--report_orthologs``" requests the inclusion of a detailed list of detected orthologous genes. "``--go_evidence all``" includes all Gene Ontology (GO) evidence codes, and "``--cpu 10``" allocates 10 processing cores.
 
 #### eggnog-mapper parameters
 emapper.py -i Augustus/Polished_canu_HortaeMedusa_neurospora3.aa -o eggmapper_out --itype proteins --excel -m diamond --query_cover 50 --evalue 1e-5 --report_orthologs --go_evidence all --cpu 10
 
-### Predicción de ARN ribosomal (ARNr) con Barrnap:
-Con "`barrnap`" se localizan los genes de ARNr en el genoma. "`--kingdom euk`" ajusta los modelos de búsqueda para organismos eucariotas (subunidades 5S, 5.8S, 18S y 28S). "`--threads 10`" utiliza 10 hilos de CPU. "`--incseq`" adjunta las secuencias FASTA encontradas al final del archivo GFF3 de salida. "`--outseq rRNA_MP4hits.fasta`" guarda las secuencias de ARNr predichas en un archivo FASTA separado. "`Spades/scaffolds.fasta`" indica el genoma de entrada, y "`> MP4_rRNA.gff3`" redirige la tabla de coordenadas al archivo GFF3:
+### Ribosomal RNA (rRNA) prediction with Barrnap:
+The "``barrnap``" command locates rRNA genes in the genome. "``--kingdom euk``" adjusts the search models for eukaryotic organisms (5S, 5.8S, 18S, and 28S subunits). "``--threads 10``" uses 10 CPU threads. "``--incseq``" appends the found FASTA sequences to the end of the output GFF3 file. "``--outseq rRNA_MP4hits.fasta``" saves the predicted rRNA sequences to a separate FASTA file. "``Spades/scaffolds.fasta``" specifies the input genome, and "``> MP4_rRNA.gff3``" redirects the coordinate table to the GFF3 file.
 
 #### barrnap v.0.9 parameters
 barrnap --kingdom euk --threads 10 --incseq --outseq rRNA_MP4hits.fasta Spades/scaffolds.fasta > MP4_rRNA.gff3
 
-### Predicción de ARN de transferencia (ARNt) con tRNAscan-SE:
-El comando "`tRNAscan-SE`" busca genes de ARNt a lo largo del ensamblaje. "`-E`" configura el programa para buscar ARNt citoplasmáticos eucariotas. "`-I`" activa el motor de búsqueda basado en modelos de covarianza de Infernal para mayor precisión. "`-o MP4_tRNAscan.out`" define el archivo tabular donde se guardará la lista de ARNt detectados. "`--stats MP4_tRNAscan_stats.txt`" genera un resumen estadístico global (total de ARNt, intrones, pseudogenes, etc.). "`-b MP4_tRNAscan.bed`" exporta las coordenadas genómicas en formato BED, y "`Spades/scaffolds.fasta`" indica el archivo de entrada:
+### Transfer RNA (tRNA) prediction with tRNAscan-SE:
+The command "`tRNAscan-SE`" searches for tRNA genes throughout the assembly. "`-E`" configures the program to search for eukaryotic cytoplasmic tRNAs. "`-I`" activates Infernal's covariance-based search engine for greater accuracy. "`-o MP4_tRNAscan.out`" defines the tabular file where the list of detected tRNAs will be saved. "`--stats MP4_tRNAscan_stats.txt`" generates a global statistical summary (total tRNAs, introns, pseudogenes, etc.). "`-b MP4_tRNAscan.bed`" exports the genomic coordinates in BED format, and "`Spades/scaffolds.fasta`" specifies the input file.
 
 #### tRNAscan parameters
 tRNAscan-SE -E -I -o MP4_tRNAscan.out --stats MP4_tRNAscan_stats.txt -b MP4_tRNAscan.bed Spades/scaffolds.fasta
 
-### Conteo de enzimas CAZymes ( filtrado de resultados de dbCAN):
-Estas dos líneas en lenguaje awk permiten filtrar y contar los resultados descargados del servidor web dbCAN ("`CAZyme.txt`").
- * En la primera línea, "`awk '$5 != "N"{print $1,$5}' CAZyme.txt`" revisa que la columna 5 no sea "`N`" (negativo) e imprime únicamente el identificador del gen (columna 1) y la familia predicha (columna 5); luego "`| sort -u`" ordena la lista y elimina duplicados.
- * En la segunda línea, "`awk '$6 ~ /^Y.*/ {print $0}' CAZyme.txt`" filtra todas las filas cuya columna 6 empiece con la letra "`Y`" (Yes, indicando confirmación positiva), y "`| wc -l`" (word count - lines) cuenta el número total de líneas para saber cuántas CAZymes fueron confirmadas:
+### CAZymes enzyme count (dbCAN results filtered):
+These two lines in awk language allow filtering and counting the results downloaded from the dbCAN web server ("`CAZyme.txt`").
+ * In the first line, "`awk '$5 != "N"{print $1,$5}' CAZyme.txt`" checks that column 5 is not "`N`" (negative) and prints only the gene identifier (column 1) and the predicted family (column 5); then "`| sort -u`" sorts the list and removes duplicates.
+ * In the second line, "`awk '$6 ~ /^Y.*/ {print $0}' CAZyme.txt`" filters all rows whose column 6 begins with the letter "`Y`" (Yes, indicating positive confirmation), and "`| wc -l`" (word count - lines) counts the total number of lines to find out how many CAZymes were confirmed:
 
 #### To count Cazymes output from dbSCAN server
 awk '$5 != "N"{print $1,$5}' CAZyme.txt | sort -u

@@ -18,15 +18,15 @@ Unlike closed, single-environment platforms, this pipeline chains together multi
    * `Augustus`: It predicts the structural coordinates of coding genes and extracts their protein and CDS sequences.
    * `eggNOG-mapper, barrnap y tRNAscan-SE`: They perform functional protein annotation and identification of ribosomal RNA (rRNA) and transfer RNA (tRNA).
    * `minimap2 y R (ggplot2)`: They allow you to check genomic synteny using dotplots and graph annotation statistics.
-### Formatos de archivo clave
-A lo largo de este flujo de trabajo se manejan los siguientes formatos estándar:
- * `.fq.gz (FASTQ comprimido)`: Contiene las lecturas crudas o limpias de ADN junto con sus puntajes de calidad por nucleótido.
- * `.fasta`: Formato de texto que almacena secuencias nucleotídicas ensambladas (contigs, scaffolds o secuencias de ARNr).
- * `.gff3 (General Feature Format)`: Archivo tabular que guarda las coordenadas exactas de los elementos predichos en el genoma (exones, intrones, CDS, ARNr).
- * `.aa / .codingseq`: Archivos derivados de la predicción génica que contienen las secuencias traducidas de aminoácidos (proteínas) y las secuencias codificantes de nucleótidos, respectivamente.
- * `.paf (Pairwise mApping Format)`: Archivo de coordenadas de alineamiento entre dos genomas utilizado para generar gráficos de comparación estructural (dotplots).
+### Key file formats
+The following standard formats are used throughout this workflow:
+ * `.fq.gz (FASTQ comprimido)`: It contains the raw or clean DNA reads along with their quality scores per nucleotide.
+ * `.fasta`: Text format that stores assembled nucleotide sequences (contigs, scaffolds or rRNA sequences).
+ * `.gff3 (General Feature Format)`: Tabular file that stores the exact coordinates of the predicted elements in the genome (exons, introns, CDS, rRNA).
+ * `.aa / .codingseq`: Gene prediction-derived files containing the translated amino acid (protein) sequences and the nucleotide coding sequences, respectively.
+ * `.paf (Pairwise mApping Format)`: Alignment coordinate file between two genomes used to generate structural comparison graphs (dotplots).
 
-> El script principal está seccionado y ordenado para comprender fácilmente el propósito de cada herramienta. Está conformado por las siguientes secciones, las cuales se explican línea por línea a continuación: "1. Proceso de Ensamblaje de Genoma", "2. Ejecutar TrimGalore", "3. Usar SPAdes", "4. Usar MeDuSa", "5. Ejecutar BUSCO", "6. Ejecutar Augustus", "7. Ejecutar Structural" y "8. Realizar Comprobación".
+> The main script is sectioned and organized to easily understand the purpose of each tool. It consists of the following sections, which are explained line by line below: "1. Genome Assembly Process", "2. Run TrimGalore", "3. Use SPAdes", "4. Use MeDuSa", "5. Run BUSCO", "6. Run Augustus", "7. Run Structural", and "8. Perform Verification".
 ## 1. Proceso de Ensamblaje de Genoma
 Antes de iniciar el control de calidad, si el centro de secuenciación entregó las lecturas divididas en diferentes carriles (lanes, por ejemplo L1 y L2), es necesario unirlas en un único archivo para las lecturas forward (_1) y otro para las lecturas reverse (_2).
 

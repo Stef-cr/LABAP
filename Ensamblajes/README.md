@@ -87,12 +87,12 @@ trim_galore --paired --clip_R1 5 MP4_MERGED_val_1.fq.gz --clip_R2 10 MP4_MERGED_
 
 ---
 
-## 3. Usar SPAdes
-Una vez obtenidas las secuencias limpias y validadas (_val_1.fq.gz y _val_2.fq.gz), se utiliza SPAdes para realizar el ensamblaje genómico de novo.
-### Ensamblaje estándar:
-Se configura el encabezado #SBATCH para la partición "`dribe-long`" y se cargan con "`module load`" el ensamblador "`SPAdes/3.15.4`", el entorno "`miniconda/3`" y las herramientas de alineamiento y manejo de secuencias "`samtools/1.16`" y "`bwa/0.7.17`".
+## 3. Use SPAdes
+Once the clean and validated sequences (_val_1.fq.gz and _val_2.fq.gz) have been obtained, SPAdes is used to perform de novo genomic assembly.
+### Standard assembly:
+The #SBATCH header is configured for the "`dribe-long`" partition and the "`SPAdes/3.15.4`" assembler, the "`miniconda/3`" environment, and the "`samtools/1.16`" and "`bwa/0.7.17`" sequence alignment and handling tools are loaded with "`module load`".
 
-En la línea de comando, "`spades.py`" inicia el ensamblador. "`-1`" y "`-2`" indican las rutas de los archivos de lecturas forward y reverse ya recortados por TrimGalore. "`--cov-cutoff auto`" le indica al algoritmo que calcule y aplique automáticamente un umbral de cobertura para descartar contigs de muy baja cobertura o ruido. "`-o Spades_trimm`" define el nombre de la carpeta donde se guardarán los resultados del ensamblaje. "`-k 89,95,97,101,107,117,127`" establece la lista de tamaños de fragmentos (k-mers) que el programa utilizará iterativamente para construir los grafos de ensamblaje. Finalmente, "`-t 20`" asigna 20 hilos de procesamiento (threads) para acelerar el cálculo:
+On the command line, `spades.py` starts the assembler. `-1` and `-2` specify the paths to the forward and reverse read files already trimmed by TrimGalore. `--cov-cutoff auto` tells the algorithm to automatically calculate and apply a coverage threshold to discard contigs with very low coverage or noise. `-o Spades_trimm` defines the name of the folder where the assembly results will be saved. `-k 89,95,97,101,107,117,127` sets the list of fragment sizes (k-mers) that the program will iteratively use to build the assembly graphs. Finally, `-t 20` allocates 20 processing threads to speed up the calculation:
 
 #!/bin/bash
 #SBATCH --job-name=spades
@@ -108,8 +108,8 @@ module load bwa/0.7.17
 
 spades.py -1 FASTQC/MA9A_merged_1_val_1.fq.gz -2 FASTQC/MA9A_merged_2_val_2.fq.gz --cov-cutoff auto -o Spades_trimm -k 89,95,97,101,107,117,127 -t 20
 
-### Ensamblaje en Modo Careful:
-En este segundo bloque se ejecuta exactamente el mismo flujo de SPAdes, pero añadiendo la bandera "`--careful`" y guardando los resultados en la carpeta "`-o Spa_care`". El parámetro "`--careful`" activa algoritmos internos de corrección para minimizar el número de desajustes (mismatches) e inserciones/deleciones cortas (indels) durante el ensamblaje:
+### Careful Mode Assembly:
+In this second block, the exact same SPAdes flow is executed, but with the addition of the "--careful" flag and the results saved in the "-o Spa_care" folder. The "--careful" parameter activates internal correction algorithms to minimize the number of mismatches and short insertions/deletions (indels) during assembly:
 
 #!/bin/bash
 #SBATCH --job-name=spades
@@ -123,7 +123,7 @@ module load miniconda/3
 module load samtools/1.16
 module load bwa/0.7.17
 
-### careful mode on
+### careful Mode On
 spades.py -1 MA9A_merged_1_val_1.fq.gz -2 MA9A_merged_2_val_2.fq.gz --careful --cov-cutoff auto -o Spa_care -k 89,95,97,101,107,117,127 -t 20
 
 ---

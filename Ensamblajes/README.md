@@ -1,23 +1,23 @@
-# LABAP_Assembly (Ensamblaje y Anotación de Genomas)
+# LABAP_Assembly (Genome assembly and annotations)
 
-## Breve introducción
-Este repositorio contiene un flujo de trabajo (pipeline) bioinformático estandarizado diseñado para el ensamblaje de novo, predicción estructural y anotación funcional de genomas eucariotas (específicamente hongos) a partir de datos de secuenciación masiva. En este flujo de trabajo se utilizan entornos de computación de alto rendimiento (HPC), como el supercomputador Kabré, para transformar lecturas de ADN crudas en secuencias genómicas ensambladas y biológicamente descritas. 
-> Nota: Es necesario recalcar que se emplea el gestor de tareas SLURM para la correcta ejecución de cada etapa del proceso.
+## Brief introduction
+This repository contains a standardized bioinformatics pipeline designed for the de novo assembly, structural prediction, and functional annotation of eukaryotic genomes (specifically fungal) from massive parallel sequencing data. This workflow utilizes high-performance computing (HPC) environments, such as the Kabré supercomputer, to transform raw DNA reads into assembled and biologically described genomic sequences. 
+> Note: It is important to emphasize that the SLURM task manager is used for the correct execution of each stage of the process.
 ---
 
-### ¿Cómo funciona este flujo de trabajo y qué herramientas integra?
-A diferencia de plataformas cerradas de un solo entorno, este pipeline encadena múltiples herramientas bioinformáticas especializadas mediante módulos del clúster:
- * Preprocesamiento y Control de Calidad:
-   * `cat`: Concatena archivos de lecturas provenientes de distintos carriles (lanes) de secuenciación.
-   * `TrimGalore / FastQC / cutadapt`: Evalúan la calidad de las secuencias y recortan adaptadores o extremos con baja calidad.
- * Ensamblaje y Andamiaje (Scaffolding):
-   * `SPAdes`: Ejecuta el ensamblaje de novo a partir de lecturas cortas utilizando múltiples tamaños de k-mers.
-   * `MeDuSa`: Ordena y orienta los contigs en scaffolds utilizando genomas de referencia cercanos.
- * Evaluación y Anotación Genómica:
-   * `BUSCO`: Evalúa la completitud del genoma o proteoma buscando genes ortólogos universales de copia única.
-   * `Augustus`: Predice las coordenadas estructurales de los genes codificantes y extrae sus secuencias de proteínas y CDS.
-   * `eggNOG-mapper, barrnap y tRNAscan-SE`: Realizan la anotación funcional de proteínas y la identificación de ARN ribosomal (ARNr) y ARN de transferencia (ARNt).
-   * `minimap2 y R (ggplot2)`: Permiten comprobar la sintenia genómica mediante dotplots y graficar las estadísticas de anotación.
+### How does this workflow work and what tools does it integrate?
+Unlike closed, single-environment platforms, this pipeline chains together multiple specialized bioinformatics tools using cluster modules:
+ * Preprocessing and Quality Control:
+   * `cat`: Concatenates read files from different sequencing lanes.
+   * `TrimGalore / FastQC / cutadapt`: They evaluate the quality of the sequences and trim adapters or ends with low quality.
+ * Assembly and Scaffolding:
+   * `SPAdes`: Perform de novo assembly from short reads using multiple k-mer sizes.
+   * `MeDuSa`: Order and orient contigs in scaffolds using nearby reference genomes.
+ * Genomic Evaluation and Annotation:
+   * `BUSCO`: Evaluate the completeness of the genome or proteome by looking for universal single-copy orthologous genes.
+   * `Augustus`: It predicts the structural coordinates of coding genes and extracts their protein and CDS sequences.
+   * `eggNOG-mapper, barrnap y tRNAscan-SE`: They perform functional protein annotation and identification of ribosomal RNA (rRNA) and transfer RNA (tRNA).
+   * `minimap2 y R (ggplot2)`: They allow you to check genomic synteny using dotplots and graph annotation statistics.
 ### Formatos de archivo clave
 A lo largo de este flujo de trabajo se manejan los siguientes formatos estándar:
  * `.fq.gz (FASTQ comprimido)`: Contiene las lecturas crudas o limpias de ADN junto con sus puntajes de calidad por nucleótido.

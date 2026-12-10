@@ -40,11 +40,11 @@ cat MA15_L1_2.fq.gz MA15_L2_2.fq.gz > MA15_2_merged.fq.gz
 
 ---
 
-## 2. Ejecutar TrimGalore
-Mediante TrimGalore se realiza la limpieza inicial de las secuencias crudas, eliminando adaptadores remanentes de la secuenciación y recortando los extremos con baja calidad antes de ensamblar.
+## 2. Run TrimGalore
+TrimGalore performs the initial cleaning of raw sequences, removing sequencing adapters left over and trimming low-quality ends before assembly.
 
-### Configuración del supercomputador (SLURM):
-Los comandos "`#!/bin/bash`" y "`#SBATCH`" le indican al supercomputador las instrucciones que debe seguir al procesar el script. En este caso, "`#!/bin/bash`" define el lenguaje de terminal en el que se debe leer el código; "`--job-name=Trimgalore`" le asigna el nombre al trabajo en la cola; "`--output=Reads_trim`" indica el nombre del archivo de texto donde se guardará el registro (log) de salida; "`--ntasks=1`" especifica la cantidad de tareas o procesos simultáneos; "`--time=164:00:00`" establece el tiempo máximo de ejecución (164 horas); y "`--partition=dribe-long`" indica el grupo de nodos que se debe utilizar:
+### Supercomputer configuration (SLURM):
+The commands "`#!/bin/bash`" and "`#SBATCH`" tell the supercomputer what instructions to follow when processing the script. In this case, "`#!/bin/bash`" defines the terminal language in which the code should be read; "`--job-name=Trimgalore`" assigns the name to the job in the queue; "`--output=Reads_trim`" specifies the name of the text file where the output log will be saved; "`--ntasks=1`" specifies the number of simultaneous tasks or processes; "`--time=164:00:00`" sets the maximum execution time (164 hours); and "`--partition=dribe-long`" indicates the node group to be used:
 
 #!/bin/bash
 #SBATCH --job-name=Trimgalore
@@ -53,10 +53,10 @@ Los comandos "`#!/bin/bash`" y "`#SBATCH`" le indican al supercomputador las ins
 #SBATCH --time=164:00:00
 #SBATCH --partition=dribe-long 
 
-### Cargar módulos necesarios y ejecutar recorte por defecto (Default):
-El comando "`module load`" activa en el entorno del servidor los programas requeridos: "TrimGalore/0.4.3", "cutadapt/Python3.5-1.9.1" (herramienta interna que usa TrimGalore para cortar adaptadores) y "fastqc/0.11.9" (para generar reportes visuales de calidad).
+### Load the necessary modules and run the default trim:
+The command "`module load`" activates the required programs in the server environment: "TrimGalore/0.4.3", "cutadapt/Python3.5-1.9.1" (internal tool used by TrimGalore to cut adapters) and "fastqc/0.11.9" (to generate visual quality reports).
 
-En la línea de ejecución, "`trim_galore`" inicia el programa. "`--paired`" indica que se están procesando lecturas emparejadas (forward y reverse, en este ejemplo "MA9A_merged_1.fq.gz" y "MA9A_merged_2.fq.gz", o bien "MA15_1_merged.fq.gz" y "MA15_2_merged.fq.gz" según la muestra). "`--fastqc`" instruye al programa para que ejecute automáticamente un análisis de FastQC una vez finalizado el recorte, y "`-o FASTQC/`" define el directorio de salida donde se guardarán las secuencias limpias y los reportes:
+In the execution line, "``trim_galore``" starts the program. "``--paired``" indicates that paired reads are being processed (forward and reverse, in this example "MA9A_merged_1.fq.gz" and "MA9A_merged_2.fq.gz", or "MA15_1_merged.fq.gz" and "MA15_2_merged.fq.gz" depending on the sample). "``--fastqc``" instructs the program to automatically perform a FastQC analysis once the trimming is complete, and "``-o FASTQC/``" defines the output directory where the cleaned sequences and reports will be saved:
 
 module load TrimGalore/0.4.3
 module load cutadapt/Python3.5-1.9.1
@@ -64,10 +64,10 @@ module load fastqc/0.11.9
 
 trim_galore --paired MA9A_merged_1.fq.gz MA9A_merged_2.fq.gz --fastqc -o FASTQC/
 
-### Ejecutar recorte con valores específicos:
-Si al revisar las gráficas de calidad de FastQC se observa ruido al inicio de las lecturas, se puede repetir el trabajo indicando cuántos nucleótidos exactos recortar.
+### Perform clipping with specific values:
+If noise is observed at the beginning of the reads when reviewing the FastQC quality graphs, the work can be repeated, indicating the exact number of nucleotides to trim.
 
-En las siguientes líneas se mantiene la misma estructura de SLURM y carga de módulos, pero en el comando "`trim_galore`" se agregan los parámetros "`--clip_R1 5`" para cortar 5 bases del extremo 5' de las lecturas forward ("MP4_MERGED_val_1.fq.gz") y "`--clip_R2 15`" o "`--clip_R2 10`" para cortar 15 o 10 bases del extremo 5' de las lecturas reverse ("MP4_MERGED_val_2.fq.gz"), dependiendo de lo observado en las gráficas de calidad:
+In the following lines, the same SLURM structure and module loading are maintained, but in the "`trim_galore`" command, the parameters "`--clip_R1 5`" are added to cut 5 bases from the 5' end of the forward readings ("MP4_MERGED_val_1.fq.gz") and "`--clip_R2 15`" or "`--clip_R2 10`" to cut 15 or 10 bases from the 5' end of the reverse readings ("MP4_MERGED_val_2.fq.gz"), depending on what is observed in the quality graphs:
 
 #!/bin/bash
 #SBATCH --job-name=Trimgalore
@@ -80,7 +80,7 @@ module load TrimGalore/0.4.3
 module load cutadapt/Python3.5-1.9.1
 module load fastqc/0.11.9
 
-#### Los valores clip pueden quitarse para verlo default o cambiarse dependiendo de las gráficas de calidad:
+#### Clip values ​​can be removed to view them as default or changed depending on the quality of the graphics:
 #trim_galore --paired --clip_R1 5 MP4_MERGED_val_1.fq.gz --clip_R2 15 MP4_MERGED_val_2.fq.gz --fastqc -o FASTQC/
 
 trim_galore --paired --clip_R1 5 MP4_MERGED_val_1.fq.gz --clip_R2 10 MP4_MERGED_val_2.fq.gz --fastqc -o FASTQC/
